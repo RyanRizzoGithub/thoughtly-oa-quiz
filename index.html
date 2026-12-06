@@ -198,7 +198,18 @@ const app = document.getElementById('app');
 let state = fresh();
 let chart = null;
 function fresh(){ return { step:'intro', i:0, answers:Array(7).fill(null), order:ITEMS.map(()=>Math.random()<.5), bothWays:null }; }
-const go = s => { state.step = s; render(); window.scrollTo(0,0); };
+// Cloudflare Web Analytics: virtual paths so starts and completions show up as their own pages.
+// track() pushes (counted as a pageview); quiet() replaces (not counted).
+const track = p => { if (location.pathname !== p) history.pushState({}, '', p); };
+const quiet = p => { if (location.pathname !== p) history.replaceState({}, '', p); };
+addEventListener('popstate', () => { state = fresh(); quiet('/'); render(); window.scrollTo(0,0); });
+const go = s => {
+  state.step = s;
+  if (s === 'intro') quiet('/');
+  else if (s === 'q' && state.i === 0) track('/start');
+  else if (s === 'result') track('/results');
+  render(); window.scrollTo(0,0);
+};
 
 function render(){
   if (chart) { chart.destroy(); chart = null; }
@@ -394,5 +405,8 @@ function drawMap(xPct, yPct, side){
 render();
 </script>
 <script src="https://thoughtly-agent.onrender.com/widget.js" defer></script>
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0084a874925343d195bdee9519603f4d", "spa": true}'></script>
+<!-- End Cloudflare Web Analytics -->
 
 </body></html>
