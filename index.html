@@ -207,7 +207,13 @@ const go = s => {
   state.step = s;
   if (s === 'intro') quiet('/');
   else if (s === 'q' && state.i === 0) track('/start');
-  else if (s === 'result') track('/results');
+  else if (s === 'result') {
+    // Result type in the path, e.g. /results/self-sacrificing-strong (filter: Path starts with /results)
+    const t = tally();
+    const side = t.side === 'ss' ? 'self-sacrificing' : 'self-focusing';
+    const level = t.win >= 6 ? 'strong' : t.win === 5 ? 'clear' : 'slight';
+    track('/results/' + side + '-' + level);
+  }
   render(); window.scrollTo(0,0);
 };
 
